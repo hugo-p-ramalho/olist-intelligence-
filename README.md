@@ -55,3 +55,25 @@ De 1 a 15 de agosto de 2018 houve 4.347 aprovações elegíveis. O Brier mede o 
 Para notas baixas, o risco médio passou de 16,87% para 12,06%, próximo dos 12,16% observados. Avaliar em piloto sem intervenção. Para atrasos, a frequência mudou de 0,45% em junho para 8,01% no teste. O ajuste estimou 3,44%. Rejeitar esse ajuste e investigar a variação temporal. A ordenação por risco permaneceu igual nos dois casos.
 
 O campo passou exige que ambos os intervalos de 95% da diferença de Brier (calibrado menos referência) fiquem abaixo de zero. Usamos 2.000 reamostragens pareadas por dia de aprovação. Apenas 15 dias e possível dependência entre dias limitam a generalização. Os resultados são condicionais a entrega ou resposta observada em 30 dias. Não automatizar decisões nem reutilizar os limiares anteriores nas probabilidades recalibradas.
+
+## Fase 5 | API experimental local
+O ZIP já contém as árvores e os parâmetros de calibração. Não é preciso baixar a base para consultar a API. Use Python 3.12 e, no Linux, o runtime OpenMP (libgomp). Na pasta extraída execute
+
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+Consulte http://127.0.0.1:8000/docs para testar no Swagger UI (recursos via CDN), /openapi.json para o contrato e /health para a versão carregada. Exemplo sintético em outro terminal
+
+```sh
+curl -X POST http://127.0.0.1:8000/v1/previsoes -H 'Content-Type: application/json' -d '{"mercadorias_centavos":12990,"frete_centavos":1590,"uf":"SP","aprovacao":"2018-08-01T14:30:00","promessa":"2018-08-13"}'
+```
+
+```json
+{"versao":"v1-9704e52ec63d","uso":"experimental","atraso_original":0.06868083462240712,"nota_baixa_calibrada":0.10370232745787543}
+```
+
+Informe totais inteiros em centavos, UF de destino, aprovação local sem fuso e dia prometido. Erros de contrato retornam 422. O primeiro risco usa a árvore original para atraso entre entregas observadas em 30 dias. O segundo usa Platt para notas 1–2 entre primeiras respostas em 30 dias. Ambos refletem dados históricos da Olist. Não use para decisões automáticas.
+
+A API não persiste pedidos, não requer migrações e não possui autenticação ou isolamento por empresa. Mantenha em localhost. Chamadas simultâneas compartilham os modelos e a inferência é serializada por processo. Rode `python -m unittest` para testar. Para recriar o pacote com a base original, rode `python modelos.py olist.zip` em uma cópia do projeto. O comando substitui modelos-v1.json após conferir paridade. Reinicie a API. A versão combina o esquema e um prefixo SHA-256 do conteúdo. Para outras bases revise atributos, cortes, configurações e decisões de calibração antes de exportar.

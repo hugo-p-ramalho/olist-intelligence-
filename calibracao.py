@@ -30,7 +30,7 @@ def interval(y, p, ref, days):
     return np.percentile(totals[:, 0]/totals[:, 1], [2.5, 97.5]).tolist()
 
 
-def evaluate(data, target, leaves):
+def evaluate(data, target, leaves, export=None):
     masks = periods(data.approved)
     train, cal, test = [data[m & data[target].notna()] for m in masks]
     y, v, t = [part[target].to_numpy(dtype=int) for part in (train, cal, test)]
@@ -42,6 +42,8 @@ def evaluate(data, target, leaves):
         return tree.booster_.predict(frame, raw_score=True, num_threads=1).reshape(-1, 1)
 
     platt = LogisticRegression(C=1).fit(margin(cal), v)
+    if export is not None:
+        export(target, tree.booster_, platt, test)
     raw = margin(test)
     p = platt.predict_proba(raw)[:, 1]
     refs = dict(original=expit(raw.ravel()), junho=np.full(len(t), v.mean()))

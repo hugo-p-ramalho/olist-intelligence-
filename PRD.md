@@ -23,3 +23,6 @@ Comparar taxa histórica, regressão logística e duas configurações LightGBM.
 
 ## Fase 4 | Calibração
 Fixar árvores da fase 3, ajustar regressão logística sobre margem em junho e medir Brier contra árvore original e taxa de junho em 1–15 de agosto. Exigir redução contra ambas com intervalo pareado abaixo de zero para recomendar piloto. Sem alteração de limiar ou ajustes após o teste.
+
+## Fase 5 | API local v1
+Receber um pedido sem identificação, calcular os dois riscos experimentais e informar versão e limitações. Sem gravação, alertas, autenticação ou exposição externa. Validar paridade com agosto, entradas inválidas, repetição e concorrência. Exportar modelos em formato nativo sem dados de pedidos.
