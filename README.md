@@ -86,3 +86,22 @@ Com o servidor da fase 5 em execução, acesse http://127.0.0.1:8000/painel/ pel
 - Simulador recebe totais em reais, converte para centavos e exibe estimativas experimentais. As limitações da fase 4 permanecem.
 
 Para regenerar os agregados use `python painel_dados.py olist.zip` e recarregue a página. Teste com `python -m unittest`. A reconciliação pressupõe que comercial.json e resultados.json correspondem à mesma fonte. A troca dos agregados não retreina os modelos.
+
+## Fase 7 | Docker e integração contínua
+Na pasta extraída, com Docker Compose v2 e acesso à internet para o primeiro build, execute
+
+```sh
+docker compose up --build -d --wait --wait-timeout 60
+docker compose ps
+python smoke.py
+```
+
+Abra http://127.0.0.1:8000/painel/ e consulte /health. O teste HTTP usa Python 3.12 sem bibliotecas externas e confere a versão distribuída, painel, duas previsões e uma entrada inválida. Se trocar modelos, valide e atualize a referência em smoke.py. Para parar use `docker compose down`. Se a porta estiver ocupada defina OLIST_PORT no ambiente antes de executar Compose e o teste.
+
+A imagem roda como usuário sem privilégios. O Compose restringe a porta ao host local e mantém o sistema de arquivos somente leitura. Não há base bruta na imagem. Para redes com CA própria, use uma cadeia pública confiável em PEM durante o build com `docker build --secret id=ca_bundle,src=/caminho/ca.pem -t olist-intelligence:local .` e depois `docker compose up --no-build -d --wait`.
+
+### Verificação e reversão
+- Antes de atualizar, guarde a imagem local validada com `docker tag olist-intelligence:local olist-intelligence:anterior`, registre a versão de /health e preserve o pacote anterior com seu smoke.py e compose.yaml.
+- Depois da atualização, execute os testes acima. Se falharem, examine `docker compose logs --tail 40` e suspenda a entrega.
+- Para reverter, restaure os arquivos anteriores no mesmo diretório, defina OLIST_TAG=anterior no ambiente e execute `docker compose up --no-build -d --wait --force-recreate`. Confirme a versão registrada e repita o smoke.py anterior. Não há migração de banco.
+- O fluxo em .github/workflows/ci.yml prevê testes, build, validação HTTP e ZIP do código por três dias no GitHub Actions. Requer Actions habilitado e pode consumir cota. Falhas bloqueiam o ZIP. Não publica imagens nem faz deploy. O ZIP requer build local.

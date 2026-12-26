@@ -1,0 +1,9 @@
+services:
+  app:
+    image: olist-intelligence:${OLIST_TAG:-local}
+    build: .
+    ports:
+      - "127.0.0.1:${OLIST_PORT:-8000}:8000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

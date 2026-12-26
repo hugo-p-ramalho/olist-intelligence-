@@ -29,3 +29,6 @@ Receber um pedido sem identificação, calcular os dois riscos experimentais e i
 
 ## Fase 6 | Painel executivo
 Filtrar vendas e logística por ano da compra e UF. Preservar segmentos históricos em seção separada. Simular pela API local. Conferir reconciliação, navegação por teclado, falhas e telas estreitas.
+
+## Fase 7 | Entrega reproduzível
+Construir imagem local sem dados brutos. Expor somente em loopback, testar modelo e painel, impedir empacotamento pelo CI em caso de falha. Sem implantação externa.

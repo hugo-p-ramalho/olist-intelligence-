@@ -1,0 +1,11 @@
+**
+!requirements-api.txt
+!api.py
+!modelos.py
+!modelos-v1.json
+!painel/
+painel/**
+!painel/index.html
+!painel/app.js
+!painel/style.css
+!painel/dados.json

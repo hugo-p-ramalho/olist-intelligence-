@@ -1,7 +1,5 @@
+-r requirements-api.txt
 pandas==2.2.3
 scikit-learn==1.8.0
-lightgbm==4.6.0
-fastapi==0.141.1
-pydantic==2.13.4
-uvicorn==0.52.1
+threadpoolctl==3.6.0
 httpx==0.28.1
