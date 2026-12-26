@@ -32,3 +32,6 @@ Filtrar vendas e logística por ano da compra e UF. Preservar segmentos históri
 
 ## Fase 7 | Entrega reproduzível
 Construir imagem local sem dados brutos. Expor somente em loopback, testar modelo e painel, impedir empacotamento pelo CI em caso de falha. Sem implantação externa.
+
+## Fase 8 | Portfólio
+README com demonstração e resultados, arquitetura, guia de reprodução e preparação local para GitHub. Materiais de candidatura separados. Publicação e execução remota dependem de autorização.
