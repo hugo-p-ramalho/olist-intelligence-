@@ -14,3 +14,6 @@ A operação precisa priorizar pedidos com risco de atraso na aprovação. A pri
 - Avaliar atrasos e notas de 1 ou 2 estrelas separadamente. Auditar avaliações duplicadas e ausentes. Tratar cancelamentos e pedidos abertos separadamente antes de uso operacional.
 - Separar validação temporal para ajuste e reservar novo teste. Comparar regressão logística e árvores, medir precisão, recall, calibração e incerteza por UF. Usar apenas atributos conhecidos na aprovação. Explicar previsões com SHAP.
 - Entregar painel, API e Docker. Comparar custo de alertas falsos e atrasos perdidos com a política sem intervenção. Exigir piloto controlado antes de afirmar economia.
+
+## Fase 2 | Decisão comercial
+Identificar grupos para testar retenção sem duplicar vendas. Verificar fonte, agregar itens e pagamentos, medir vendas e recorrência, comparar segmentações e testar reconciliação. Aceitar somente resultados repetíveis com totais conservados. Não usar os segmentos retrospectivos na previsão de atraso.

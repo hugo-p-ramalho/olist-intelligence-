@@ -1,0 +1,146 @@
+{
+  "pedidos": 99441,
+  "entregues": 96478,
+  "clientes": 93358,
+  "recorrentes": 2801,
+  "mercadorias": 13221498.11,
+  "frete": 2198275.64,
+  "ticket": 137.04,
+  "sem_pagamento": 1,
+  "divergentes": 569,
+  "diferenca_liquida": 2831.48,
+  "janela90": {
+    "elegiveis": 75387,
+    "recompra": 978
+  },
+  "segmentos": {
+    "k": 2,
+    "ari_recompra": 1.0,
+    "candidatos": {
+      "2": {
+        "silhueta": 0.7144,
+        "ari_min": 1.0
+      },
+      "3": {
+        "silhueta": 0.3913,
+        "ari_min": 0.9861
+      },
+      "4": {
+        "silhueta": 0.393,
+        "ari_min": 0.9963
+      },
+      "5": {
+        "silhueta": 0.3537,
+        "ari_min": 0.96
+      }
+    },
+    "grupos": [
+      {
+        "clientes": 90557,
+        "dias_mediana": 220.0,
+        "pedidos_media": 1.0,
+        "gasto_mediano": 86.96
+      },
+      {
+        "clientes": 2801,
+        "dias_mediana": 200.0,
+        "pedidos_media": 2.11,
+        "gasto_mediano": 182.1
+      }
+    ]
+  },
+  "mensal": {
+    "2016-09": {
+      "pedidos": 1,
+      "centavos": 13497.0
+    },
+    "2016-10": {
+      "pedidos": 265,
+      "centavos": 4032511.0
+    },
+    "2016-12": {
+      "pedidos": 1,
+      "centavos": 1090.0
+    },
+    "2017-01": {
+      "pedidos": 750,
+      "centavos": 11179836.0
+    },
+    "2017-02": {
+      "pedidos": 1653,
+      "centavos": 23422340.0
+    },
+    "2017-03": {
+      "pedidos": 2546,
+      "centavos": 35919885.0
+    },
+    "2017-04": {
+      "pedidos": 2303,
+      "centavos": 34066968.0
+    },
+    "2017-05": {
+      "pedidos": 3546,
+      "centavos": 48933825.0
+    },
+    "2017-06": {
+      "pedidos": 3135,
+      "centavos": 42192337.0
+    },
+    "2017-07": {
+      "pedidos": 3872,
+      "centavos": 48160452.0
+    },
+    "2017-08": {
+      "pedidos": 4193,
+      "centavos": 55469970.0
+    },
+    "2017-09": {
+      "pedidos": 4150,
+      "centavos": 60739967.0
+    },
+    "2017-10": {
+      "pedidos": 4478,
+      "centavos": 64824765.0
+    },
+    "2017-11": {
+      "pedidos": 7289,
+      "centavos": 98776537.0
+    },
+    "2017-12": {
+      "pedidos": 5513,
+      "centavos": 72603319.0
+    },
+    "2018-01": {
+      "pedidos": 7069,
+      "centavos": 92464500.0
+    },
+    "2018-02": {
+      "pedidos": 6555,
+      "centavos": 82643713.0
+    },
+    "2018-03": {
+      "pedidos": 7003,
+      "centavos": 95335625.0
+    },
+    "2018-04": {
+      "pedidos": 6798,
+      "centavos": 97353409.0
+    },
+    "2018-05": {
+      "pedidos": 6749,
+      "centavos": 97754469.0
+    },
+    "2018-06": {
+      "pedidos": 6099,
+      "centavos": 85607786.0
+    },
+    "2018-07": {
+      "pedidos": 6159,
+      "centavos": 86795346.0
+    },
+    "2018-08": {
+      "pedidos": 6351,
+      "centavos": 83857664.0
+    }
+  }
+}
