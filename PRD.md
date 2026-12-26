@@ -17,3 +17,6 @@ A operação precisa priorizar pedidos com risco de atraso na aprovação. A pri
 
 ## Fase 2 | Decisão comercial
 Identificar grupos para testar retenção sem duplicar vendas. Verificar fonte, agregar itens e pagamentos, medir vendas e recorrência, comparar segmentações e testar reconciliação. Aceitar somente resultados repetíveis com totais conservados. Não usar os segmentos retrospectivos na previsão de atraso.
+
+## Fase 3 | Priorização na aprovação
+Comparar taxa histórica, regressão logística e duas configurações LightGBM. Escolher por precisão média (AP) na validação e ajustar o limiar por F1 sem consultar julho. Medir cobertura, calibração, desempenho por UF e explicar contribuições. Análise exploratória sem implantação.

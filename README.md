@@ -29,3 +29,15 @@ Itens e pagamentos foram somados separadamente antes da junção. Dos 96.478 ped
 A referência RFM é o dia seguinte à última compra entregue observada. Usamos dias desde a compra, número de pedidos e soma das mercadorias por cliente, com log1p e padronização. Entre 2 e 5 grupos, a maior silhueta em amostra fixa de 2.000 clientes foi 0,7144 para dois grupos. O índice de Rand ajustado foi 1 entre três sementes e contra a regra de múltiplos pedidos. Preferir a regra simples. Estabilidade temporal ainda desconhecida.
 
 Dos 93.358 clientes, 2.801 tiveram vários pedidos, inclusive no mesmo dia. Entre 75.387 com pelo menos 90 dias observáveis desde a primeira compra registrada, 978 voltaram entre os dias 1 e 90 (1,30%). A janela termina na última data de compra com entrega confirmada. Atrasos no fim da base podem reduzir a taxa. Testar uma campanha de segunda compra com grupo de controle e margem incremental antes de expandir.
+
+## Fase 3 | Risco na aprovação
+Atualize as dependências com `python -m pip install -r requirements.txt` e rode `python previsao.py olist.zip`. Consulte [métricas, cortes, UFs e TreeSHAP](previsao.json). O comando retreina em memória. Para outra fonte, adapte prepare e ajuste windows. As listas seguem a ordem treino, validação e teste.
+
+Assumimos que preço, frete, UF e dia prometido já eram conhecidos na aprovação. A base final não permite verificar revisões desses campos. Incluímos também hora e dia da semana da aprovação. Excluímos 794 pedidos sem aprovação, prazo válido ou valores de itens. Treino com acompanhamento encerrado antes de maio de 2018, validação nas aprovações de maio e teste em julho. Abril e junho permitem maturar rótulos. A janela fixa de 30 dias reduz viés de acompanhamento desigual, mas exclui entregas muito tardias. Os números não são diretamente comparáveis à fase 1.
+
+- Atraso considera apenas entregas confirmadas dentro da janela e posteriores ao dia prometido como positivas. Das 6.164 aprovações elegíveis de julho, 5.957 tiveram entrega observável em 30 dias.
+- Nota baixa significa 1 ou 2 na primeira resposta, com desempate por ID. Houve 547 pedidos com múltiplos registros na base. Em julho, 5.993 de 6.164 tiveram resposta válida em 30 dias. A ausência de respostas pode enviesar a estimativa.
+
+Escolhemos pela precisão média (AP) em maio e maximizamos F1 no mesmo mês. A referência prevê a prevalência de treino e alerta todos no próprio limiar. O LightGBM de 7 folhas por árvore atingiu AP de 5,15% contra 2,37% para atrasos. O de 23 folhas obteve 12,69% contra 10,25% para notas baixas. TreeSHAP indica maior contribuição absoluta média do prazo e do frete, respectivamente, em log-odds. São associações, sem interpretação causal.
+
+Ambos pioraram o Brier contra a referência. Os intervalos de 95% da diferença ficaram acima de zero em 500 reamostragens pareadas de pedidos, sem modelar dependência temporal. Não automatizar alertas. Em atrasos, apenas 70 de 1.419 alertas acertaram. Investigar mudança temporal, recalibrar em janela independente e avaliar custos em novos dados antes de um piloto. Julho já foi utilizado para teste.
