@@ -31,6 +31,10 @@ A queda relativa de **3,55%** no erro para notas baixas manteve a mesma ordenaç
 
 Os resultados dependem de entrega ou resposta observada em até 30 dias. A janela curta e a ausência de um piloto impedem conclusões sobre economia ou impacto em clientes.
 
+## Reutilização
+
+[Conecte seus dados e chame a API de outro projeto](docs/reutilizacao.md).
+
 ## Executar localmente
 
 Com Docker Compose v2, execute na raiz do projeto

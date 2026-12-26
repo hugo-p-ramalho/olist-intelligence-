@@ -1,4 +1,7 @@
 """API local para avaliação experimental de pedidos."""
+import json
+import os
+from hmac import compare_digest
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 from datetime import date
@@ -6,14 +9,15 @@ from threading import Lock
 from typing import Literal
 
 import numpy as np
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.security import APIKeyHeader
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, model_validator
 
 from modelos import carregar, prever
 
-VERSAO, MODELOS = carregar()
+VERSAO, MODELOS = carregar(Path(path)) if (path := os.getenv("OLIST_MODEL_PATH")) else carregar()
 LOCK = Lock()
 UF = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
 app = FastAPI(title="Olist Intelligence", version="1.0.0",
@@ -73,7 +77,18 @@ def status():
     return {"status": "ok", "versao": VERSAO}
 
 
-@app.post("/v1/previsoes", response_model=Resultado)
+KEY = os.getenv("OLIST_API_KEY", "").encode()
+KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
+if os.getenv("OLIST_REQUIRE_KEY") == "1" and not KEY:
+    raise RuntimeError("Defina OLIST_API_KEY para iniciar a API protegida")
+
+
+def authorize(key=Security(KEY_HEADER)):
+    if KEY and not compare_digest((key or "").encode(), KEY):
+        raise HTTPException(status_code=401, detail="Chave da API ausente ou inválida")
+
+
+@app.post("/v1/previsoes", response_model=Resultado, dependencies=[Depends(authorize)])
 def prever_pedido(pedido: Pedido):
     """Atraso entre entregas e nota 1–2 entre respostas observadas em 30 dias."""
     with LOCK:
@@ -81,5 +96,14 @@ def prever_pedido(pedido: Pedido):
                  for k, m in MODELOS.items()}
     return Resultado(versao=VERSAO, uso="experimental", atraso_original=risks["atraso"],
                      nota_baixa_calibrada=risks["nota_baixa"])
+
+@app.get("/painel/dados.json", include_in_schema=False)
+def dados_painel():
+    default = Path(__file__).with_name("painel") / "dados.json"
+    source = Path(os.getenv("OLIST_PANEL_DATA", str(default)))
+    data = json.loads(source.read_text(encoding="utf-8"))
+    data["fonte"] = "Dados próprios" if source != default else "Brazilian E-Commerce Public Dataset by Olist · CC BY-NC-SA 4.0"
+    return data
+
 
 app.mount("/painel", StaticFiles(directory=Path(__file__).with_name("painel"), html=True), name="painel")

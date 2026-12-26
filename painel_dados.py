@@ -15,6 +15,10 @@ def build(path):
             "order_id", "order_approved_at", "order_delivered_customer_date",
             "order_estimated_delivery_date"]).apply(pd.to_datetime)
     sales = orders[orders.order_status.eq("delivered")].join(dates, validate="one_to_one")
+    return aggregate_sales(sales)
+
+
+def aggregate_sales(sales):
     approved = sales.order_approved_at
     delivered = sales.order_delivered_customer_date
     due = sales.order_estimated_delivery_date.dt.normalize()
@@ -27,7 +31,8 @@ def build(path):
     clients = rfm(sales)
     groups = clients.groupby(clients.frequency.gt(1)).agg(
         clientes=("days","size"), mediana=("value","median"), dias=("days","median"))
-    return dict(series=grouped.to_dict("records"), segmentos=groups.to_dict("records"))
+    return dict(series=grouped.to_dict("records"), segmentos=[
+        {**row.to_dict(), "recorrente": bool(key)} for key, row in groups.iterrows()])
 
 
 if __name__ == "__main__":

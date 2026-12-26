@@ -64,14 +64,15 @@ async function init(){
   try{
     const res=await fetch("dados.json");
     if(!res.ok)throw Error();
-    const {series,segmentos}=await res.json();
+    const {series,segmentos,fonte}=await res.json();
+    if(fonte)$("footer").textContent="Fonte · "+fonte;
     rows=series;
     for(const y of [...new Set(rows.map(r=>r.mes.slice(0,4)))].sort())year.add(new Option(y,y));
     for(const uf of keys(rows,"uf"))state.add(new Option(uf,uf));
     year.onchange=state.onchange=metric.onchange=draw;
     draw();
     const total=segmentos.reduce((n,r)=>n+r.clientes,0);
-    $("#groups").innerHTML=segmentos.map((r,i)=>"<article><h2>"+(i?"Dois ou mais pedidos":"Pedido único")+"</h2><b>"+num(r.clientes)+" clientes</b><p>"+pct(r.clientes/total)+" da base</p><progress max='1' value='"+r.clientes/total+"'></progress><p>Gasto mediano · "+money(100*r.mediana)+"</p><p>Recência mediana · "+r.dias+" dias</p></article>").join("");
+    $("#groups").innerHTML=segmentos.map((r,i)=>"<article><h2>"+((r.recorrente??Boolean(i))?"Dois ou mais pedidos":"Pedido único")+"</h2><b>"+num(r.clientes)+" clientes</b><p>"+pct(r.clientes/total)+" da base</p><progress max='1' value='"+r.clientes/total+"'></progress><p>Gasto mediano · "+money(100*r.mediana)+"</p><p>Recência mediana · "+r.dias+" dias</p></article>").join("");
   }catch{
     $("#status").textContent=$("#groups").textContent="Falha ao carregar dados. Recarregue a página.";
   }
@@ -88,7 +89,8 @@ form.onsubmit=async e=>{
   result.textContent="Calculando…";
   for(const el of form.elements)el.disabled=true;
   try{
-    const res=await fetch("/v1/previsoes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+    const res=await fetch("/v1/previsoes",{method:"POST",headers:{"Content-Type":"application/json",...(f.key?{"X-API-Key":f.key}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+    if(res.status===401){result.textContent="Confira a chave da API.";return;}
     if(res.status===422){result.textContent="Confira valores e datas do pedido.";return;}
     if(!res.ok)throw Error();
     const r=await res.json();
