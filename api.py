@@ -1,4 +1,6 @@
 """API local para avaliação experimental de pedidos."""
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from datetime import date
 from threading import Lock
 from typing import Literal
@@ -79,3 +81,5 @@ def prever_pedido(pedido: Pedido):
                  for k, m in MODELOS.items()}
     return Resultado(versao=VERSAO, uso="experimental", atraso_original=risks["atraso"],
                      nota_baixa_calibrada=risks["nota_baixa"])
+
+app.mount("/painel", StaticFiles(directory=Path(__file__).with_name("painel"), html=True), name="painel")

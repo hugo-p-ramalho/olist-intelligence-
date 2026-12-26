@@ -77,3 +77,12 @@ curl -X POST http://127.0.0.1:8000/v1/previsoes -H 'Content-Type: application/js
 Informe totais inteiros em centavos, UF de destino, aprovação local sem fuso e dia prometido. Erros de contrato retornam 422. O primeiro risco usa a árvore original para atraso entre entregas observadas em 30 dias. O segundo usa Platt para notas 1–2 entre primeiras respostas em 30 dias. Ambos refletem dados históricos da Olist. Não use para decisões automáticas.
 
 A API não persiste pedidos, não requer migrações e não possui autenticação ou isolamento por empresa. Mantenha em localhost. Chamadas simultâneas compartilham os modelos e a inferência é serializada por processo. Rode `python -m unittest` para testar. Para recriar o pacote com a base original, rode `python modelos.py olist.zip` em uma cópia do projeto. O comando substitui modelos-v1.json após conferir paridade. Reinicie a API. A versão combina o esquema e um prefixo SHA-256 do conteúdo. Para outras bases revise atributos, cortes, configurações e decisões de calibração antes de exportar.
+
+## Fase 6 | Painel executivo
+Com o servidor da fase 5 em execução, acesse http://127.0.0.1:8000/painel/ pelo navegador. Basta o pacote do projeto com as dependências instaladas. O painel usa HTML, CSS e JavaScript locais. O simulador chama a API da mesma origem. O servidor deve permanecer em localhost.
+
+- Visão geral filtra por ano da compra e UF de destino. Selecione a métrica mensal, use Tab para conferir barras individuais e baixe o recorte em CSV com valores em centavos. A taxa de atraso usa apenas entregas com datas válidas, conforme a fase 1. Meses sem registros são omitidos.
+- Clientes mostra o histórico completo por frequência de pedidos. A segmentação global evita contar clientes mais de uma vez entre meses ou estados.
+- Simulador recebe totais em reais, converte para centavos e exibe estimativas experimentais. As limitações da fase 4 permanecem.
+
+Para regenerar os agregados use `python painel_dados.py olist.zip` e recarregue a página. Teste com `python -m unittest`. A reconciliação pressupõe que comercial.json e resultados.json correspondem à mesma fonte. A troca dos agregados não retreina os modelos.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist • Inteligência comercial</title>
+<link rel="stylesheet" href="style.css">
+<header><div><strong><i></i> Olist <span>Intelligence</span></strong><nav>
+<button data-id="overview" aria-pressed="true">Visão geral</button><button data-id="customers">Clientes</button><button data-id="sim">Simulador</button></nav></div></header>
+<main>
+<section id="overview">
+<div class="row"><h1>Desempenho comercial</h1><div class="filters"><label>Ano da compra<select id="year"><option value="">Todo o período</option></select></label><label>Destino<select id="state"><option value="">Brasil</option></select></label></div></div>
+<p id="status" role="status">Carregando indicadores…</p>
+<div id="content" hidden>
+<div id="cards"></div>
+<div class="grid">
+<article><div class="row"><h2>Evolução mensal</h2><select id="metric" aria-label="Indicador mensal"><option value="valor">Mercadorias</option><option value="pedidos">Pedidos</option><option value="frete">Frete</option></select></div>
+<p id="peak"></p><div id="chart"></div><p id="detail" aria-live="polite"></p></article>
+<article><h2 id="rank"></h2><p>Participação no valor das mercadorias</p><div id="bars"></div></article>
+</div>
+<article><div class="row"><h2>Entregas e atrasos</h2><button id="download">Baixar CSV ↓</button></div>
+<p id="log"></p><details><summary>Detalhamento mensal</summary><div class="scroll"><table><thead><tr><th>Mês</th><th>Pedidos</th><th>Mercadorias</th><th>Frete</th><th>Elegíveis</th><th>Atrasos</th><th>Taxa</th></tr></thead><tbody></tbody></table></div></details></article>
+<p>Somente pedidos entregues. Meses nas extremidades podem estar incompletos. Lacunas indicam ausência de registros.</p>
+</div></section>
+<section id="customers" hidden><h1>Perfil dos clientes</h1><p>Histórico completo · Os filtros da visão geral não se aplicam aqui.</p>
+<div class="grid" id="groups">Carregando…</div><p>A frequência conta pedidos entregues, inclusive no mesmo dia. A recência é medida até o dia seguinte à última compra da base.</p></section>
+<section id="sim" hidden><h1>Simulador de pedidos</h1><p>Uso experimental · Modelos treinados com o histórico da Olist. Use dados fictícios.</p>
+<div class="grid"><article><h2>Dados na aprovação</h2>
+<form><label>Mercadorias (R$)<input name="price" type="number" min="0" step="0.01" value="129.90" required></label>
+<label>Frete (R$)<input name="freight" type="number" min="0" step="0.01" value="15.90" required></label>
+<label>UF de destino<select name="uf" required></select></label>
+<label>Aprovação local<input name="time" type="datetime-local" value="2018-08-01T14:30" required></label>
+<label>Entrega prometida<input name="due" type="date" value="2018-08-13" required></label>
+<button>Simular pedido →</button></form></article>
+<article><h2>Riscos estimados</h2><div id="result" role="status">Preencha os campos e simule um pedido.</div>
+<p>Riscos condicionados a entregas ou respostas observadas em 30 dias. O modelo de atraso usa a estimativa original. O de notas 1 e 2 usa calibração logística. Evite decisões automáticas.</p></article></div></section>
+<footer>Fonte · Brazilian E-Commerce Public Dataset by Olist · CC BY-NC-SA 4.0</footer>
+</main><script src="app.js"></script></html>

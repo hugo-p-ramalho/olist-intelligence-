@@ -26,3 +26,6 @@ Fixar árvores da fase 3, ajustar regressão logística sobre margem em junho e 
 
 ## Fase 5 | API local v1
 Receber um pedido sem identificação, calcular os dois riscos experimentais e informar versão e limitações. Sem gravação, alertas, autenticação ou exposição externa. Validar paridade com agosto, entradas inválidas, repetição e concorrência. Exportar modelos em formato nativo sem dados de pedidos.
+
+## Fase 6 | Painel executivo
+Filtrar vendas e logística por ano da compra e UF. Preservar segmentos históricos em seção separada. Simular pela API local. Conferir reconciliação, navegação por teclado, falhas e telas estreitas.
