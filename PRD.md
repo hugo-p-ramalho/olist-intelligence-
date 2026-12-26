@@ -20,3 +20,6 @@ Identificar grupos para testar retenção sem duplicar vendas. Verificar fonte, 
 
 ## Fase 3 | Priorização na aprovação
 Comparar taxa histórica, regressão logística e duas configurações LightGBM. Escolher por precisão média (AP) na validação e ajustar o limiar por F1 sem consultar julho. Medir cobertura, calibração, desempenho por UF e explicar contribuições. Análise exploratória sem implantação.
+
+## Fase 4 | Calibração
+Fixar árvores da fase 3, ajustar regressão logística sobre margem em junho e medir Brier contra árvore original e taxa de junho em 1–15 de agosto. Exigir redução contra ambas com intervalo pareado abaixo de zero para recomendar piloto. Sem alteração de limiar ou ajustes após o teste.

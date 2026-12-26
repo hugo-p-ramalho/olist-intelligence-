@@ -41,3 +41,17 @@ Assumimos que preço, frete, UF e dia prometido já eram conhecidos na aprovaç�
 Escolhemos pela precisão média (AP) em maio e maximizamos F1 no mesmo mês. A referência prevê a prevalência de treino e alerta todos no próprio limiar. O LightGBM de 7 folhas por árvore atingiu AP de 5,15% contra 2,37% para atrasos. O de 23 folhas obteve 12,69% contra 10,25% para notas baixas. TreeSHAP indica maior contribuição absoluta média do prazo e do frete, respectivamente, em log-odds. São associações, sem interpretação causal.
 
 Ambos pioraram o Brier contra a referência. Os intervalos de 95% da diferença ficaram acima de zero em 500 reamostragens pareadas de pedidos, sem modelar dependência temporal. Não automatizar alertas. Em atrasos, apenas 70 de 1.419 alertas acertaram. Investigar mudança temporal, recalibrar em janela independente e avaliar custos em novos dados antes de um piloto. Julho já foi utilizado para teste.
+
+## Fase 4 | Calibração fora do tempo
+Execute `python calibracao.py olist.zip` para reproduzir [o relatório](calibracao.json). As listas seguem treino, calibração e teste. Recriamos as árvores da fase 3 com os mesmos dados e hiperparâmetros. Ajustamos uma regressão logística sobre a margem de cada árvore em junho. Julho ficou fora do ajuste e do teste. O acompanhamento de 30 dias de junho terminou antes de agosto. A fonte contém entregas e respostas até outubro, mas isso não garante cobertura completa.
+
+De 1 a 15 de agosto de 2018 houve 4.347 aprovações elegíveis. O Brier mede o erro quadrático das probabilidades. Menor é melhor.
+
+| Alvo | Positivos / observados | Taxa fixa de junho (Brier) | Original (Brier) | Calibrado (Brier) |
+|---|---:|---:|---:|---:|
+| Atraso | 340 / 4.246 | 0,07938 | 0,07111 | 0,07323 |
+| Nota baixa | 522 / 4.292 | 0,10739 | 0,11043 | 0,10651 |
+
+Para notas baixas, o risco médio passou de 16,87% para 12,06%, próximo dos 12,16% observados. Avaliar em piloto sem intervenção. Para atrasos, a frequência mudou de 0,45% em junho para 8,01% no teste. O ajuste estimou 3,44%. Rejeitar esse ajuste e investigar a variação temporal. A ordenação por risco permaneceu igual nos dois casos.
+
+O campo passou exige que ambos os intervalos de 95% da diferença de Brier (calibrado menos referência) fiquem abaixo de zero. Usamos 2.000 reamostragens pareadas por dia de aprovação. Apenas 15 dias e possível dependência entre dias limitam a generalização. Os resultados são condicionais a entrega ou resposta observada em 30 dias. Não automatizar decisões nem reutilizar os limiares anteriores nas probabilidades recalibradas.

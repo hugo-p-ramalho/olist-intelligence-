@@ -70,19 +70,25 @@ def metrics(y, p, cut):
                 recall=recall_score(y, flag), f1=f1_score(y, flag))
 
 
+def features(part):
+    return pd.get_dummies(part[["price", "freight_value", "prazo", "hora",
+                                "dia", "customer_state"]], dtype=float)
+
+
+def tree_model(leaves):
+    return LGBMClassifier(num_leaves=leaves, n_estimators=100,
+            learning_rate=.05, random_state=42, n_jobs=1, verbosity=-1)
+
+
 def experiment(data, target):
     masks = windows(data.approved)
     parts = [data[m & data[target].notna()] for m in masks]
     y, v, t = [part[target].astype(int) for part in parts]
-    def features(part):
-        return pd.get_dummies(part[["price", "freight_value", "prazo", "hora",
-                                    "dia", "customer_state"]], dtype=float)
     x = features(parts[0])
     val, test = [features(part).reindex(columns=x.columns, fill_value=0) for part in parts[1:]]
     models = {"logistica": make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))}
     for leaves in (7, 23):
-        models[f"lgb_{leaves}"] = LGBMClassifier(num_leaves=leaves, n_estimators=100,
-            learning_rate=.05, random_state=42, n_jobs=1, verbosity=-1)
+        models[f"lgb_{leaves}"] = tree_model(leaves)
     probs = {"historico": np.full(len(v), y.mean())}
     for name, model in models.items():
         probs[name] = model.fit(x, y).predict_proba(val)[:, 1]
