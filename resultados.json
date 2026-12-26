@@ -1,0 +1,11 @@
+{
+  "pedidos": 99441,
+  "elegiveis": 96394,
+  "atrasados": 6532,
+  "treino": 65471,
+  "avaliacao": 13034,
+  "taxa_treino": 0.07556017167906401,
+  "taxa_avaliacao": 0.040279269602577876,
+  "brier_global": 0.03990159209419132,
+  "brier_uf": 0.04016318220647946
+}

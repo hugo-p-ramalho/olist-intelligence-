@@ -1,0 +1,16 @@
+# Olist Intelligence
+A operação precisa priorizar pedidos com risco de atraso na aprovação. A primeira entrega mede o histórico de pedidos entregues e testa uma referência por UF. A unidade é um pedido. Atraso significa entrega em data posterior ao dia prometido, no calendário da fonte. Pedidos sem entrega confirmada ficam fora desta análise retrospectiva. Essa seleção limita a generalização para pedidos em aberto.
+
+## Aceite da primeira entrega
+1. Consultar regras e revisar o desenho com especialista.
+2. Registrar escopo, decisão e critérios.
+3. Verificar o ZIP público e identificar pedidos e clientes.
+4. Integrar por customer_id sem multiplicar pedidos e reconciliar totais.
+5. Medir atraso e comparar taxas globais e estaduais em período posterior.
+6. Testar limites de data, integridade e repetição. Documentar reprodução.
+
+## Próximas entregas
+- Incorporar itens e pagamentos agregados por pedido. Segmentar clientes por customer_unique_id com RFM e avaliar estabilidade do K-Means.
+- Avaliar atrasos e notas de 1 ou 2 estrelas separadamente. Auditar avaliações duplicadas e ausentes. Tratar cancelamentos e pedidos abertos separadamente antes de uso operacional.
+- Separar validação temporal para ajuste e reservar novo teste. Comparar regressão logística e árvores, medir precisão, recall, calibração e incerteza por UF. Usar apenas atributos conhecidos na aprovação. Explicar previsões com SHAP.
+- Entregar painel, API e Docker. Comparar custo de alertas falsos e atrasos perdidos com a política sem intervenção. Exigir piloto controlado antes de afirmar economia.
