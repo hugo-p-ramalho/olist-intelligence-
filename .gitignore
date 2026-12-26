@@ -6,3 +6,5 @@ __pycache__/
 # Dados e modelos locais
 local/
 .env
+
+!exemplos/entregas.csv
