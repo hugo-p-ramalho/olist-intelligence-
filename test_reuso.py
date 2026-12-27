@@ -2,6 +2,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from urllib.request import HTTPRedirectHandler
+
+from exemplos.cliente_api import prever_pedido
 
 from fastapi.testclient import TestClient
 import api
@@ -23,6 +26,30 @@ class TestReuso(unittest.TestCase):
             path.write_text(content + content.splitlines()[1] + "\n")
             with self.assertRaisesRegex(ValueError, "duplicados"):
                 import_csv(path, {"pedido": "id_externo"})
+
+    def test_malformed_csv(self):
+        sample = Path(__file__).parent / "exemplos/entregas.csv"
+        header, row, *_ = sample.read_text().splitlines()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "input.csv"
+            for fields in (row + ",extra", row.rsplit(",", 1)[0]):
+                path.write_text(header + "\n" + fields + "\n")
+                with self.assertRaisesRegex(ValueError, "Quantidade incorreta"):
+                    import_csv(path)
+            path.write_text(header + ",pedido\n" + row + ",extra\n")
+            with self.assertRaisesRegex(ValueError, "duplicados"):
+                import_csv(path)
+
+    def test_api_key_is_not_copied_to_redirect(self):
+        with patch("exemplos.cliente_api.urlopen") as opener:
+            opener.return_value.__enter__.return_value.read.return_value = b"{}"
+            prever_pedido("http://127.0.0.1", EX, "test-key")
+            request = opener.call_args.args[0]
+            self.assertEqual(request.get_header("X-api-key"), "test-key")
+            redirected = HTTPRedirectHandler().redirect_request(
+                request, None, 302, "Found", {}, "https://example.com"
+            )
+            self.assertIsNone(redirected.get_header("X-api-key"))
 
     def test_key(self):
         with patch.object(api, "KEY", b"test-key"), TestClient(api.app) as client:

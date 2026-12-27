@@ -2,6 +2,9 @@ services:
   app:
     image: olist-intelligence:${OLIST_TAG:-local}
     build: .
+    environment:
+      OLIST_API_KEY: ${OLIST_API_KEY:-}
+      OLIST_REQUIRE_KEY: ${OLIST_REQUIRE_KEY:-0}
     ports:
       - "127.0.0.1:${OLIST_PORT:-8000}:8000"
     read_only: true

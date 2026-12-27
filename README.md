@@ -35,6 +35,8 @@ Os resultados dependem de entrega ou resposta observada em até 30 dias. A janel
 
 [Conecte seus dados e chame a API de outro projeto](docs/reutilizacao.md).
 
+As estimativas do simulador são condicionadas a entregas ou primeiras avaliações observadas em até 30 dias. Pedidos sem esse desfecho ficaram fora da avaliação. Agosto orientou a escolha da versão servida. Avalie essa escolha novamente com outro período ou acervo.
+
 ## Executar localmente
 
 Com Docker Compose v2, execute na raiz do projeto

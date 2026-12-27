@@ -8,9 +8,12 @@ from urllib.request import Request, urlopen
 BASE = "http://127.0.0.1:" + str(int(os.getenv("OLIST_PORT", "8000")))
 
 
-def call(path, payload=None):
+def call(path, payload=None, *, authenticated=True):
     body = None if payload is None else json.dumps(payload).encode()
     req = Request(BASE + path, data=body, headers={"Content-Type": "application/json"})
+    key = os.getenv("OLIST_API_KEY") if authenticated else None
+    if key:
+        req.add_unredirected_header("X-API-Key", key)
     with urlopen(req, timeout=5) as response:
         return response.read()
 
@@ -29,6 +32,13 @@ def main():
         check(call("/painel/" + path), path)
     order = dict(mercadorias_centavos=12990, frete_centavos=1590, uf="SP",
                  aprovacao="2018-08-01T14:30:00", promessa="2018-08-13")
+    if os.getenv("OLIST_API_KEY"):
+        try:
+            call("/v1/previsoes", order, authenticated=False)
+        except HTTPError as exc:
+            check(exc.code == 401, "Autenticação retornou erro inesperado")
+        else:
+            raise RuntimeError("API exposta sem chave")
     result = json.loads(call("/v1/previsoes", order))
     check(result["versao"] == version and result["uso"] == "experimental", "Contrato")
     for field, expected in [("atraso_original", .06868083462240712),

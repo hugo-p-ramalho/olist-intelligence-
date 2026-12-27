@@ -29,3 +29,22 @@ Para uso empresarial, monte os artefatos próprios na infraestrutura privada. Os
 ## Padrão dos cinco projetos
 
 Cada projeto deve oferecer um contrato de entrada documentado, adaptador para outra fonte, exemplo sintético, configuração externa e um ponto de integração apropriado ao uso, como função Python, CLI ou API. A demonstração deve funcionar separada dos dados privados. Entregue também instruções de execução, validação e atualização.
+
+### Docker Compose e dados próprios
+
+O Compose encaminha OLIST_API_KEY e OLIST_REQUIRE_KEY. Defina ambos antes de iniciar para proteger a rota de previsão. Aplique a configuração de acesso do proxy ao painel se ele exibir dados internos.
+
+Para usar artefatos próprios, crie um arquivo Compose complementar com o conteúdo abaixo. Substitua os arquivos pelos seus artefatos já validados. Dê ao usuário do contêiner leitura dos arquivos montados.
+
+```yaml
+services:
+  app:
+    environment:
+      OLIST_PANEL_DATA: /dados/agregados.json
+      OLIST_MODEL_PATH: /dados/modelos.json
+    volumes:
+      - ./local/agregados.json:/dados/agregados.json:ro
+      - ./local/modelos.json:/dados/modelos.json:ro
+```
+
+Inicie com `docker compose -f compose.yaml -f compose.local.yaml up --build`. O cliente Python deve receber a URL final da API. A chave fica restrita à requisição original.

@@ -1,5 +1,6 @@
 """Converte um CSV de entregas em agregados compatíveis com o painel."""
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -24,11 +25,24 @@ def import_csv(path, mapping=None, delimiter=","):
     sources = {k: (mapping or {}).get(k, k) for k in columns}
     if len(set(sources.values())) != len(columns):
         raise ValueError("Cada campo exige uma coluna distinta")
-    raw = pd.read_csv(path, dtype=str, keep_default_na=False, sep=delimiter)
-    if raw.empty or set(sources.values()) - set(raw):
-        raise ValueError("CSV vazio ou faltam colunas do contrato")
-    sales = raw[list(sources.values())].copy()
-    sales.columns = list(columns.values())
+    selected = []
+    with Path(path).open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.reader(file, delimiter=delimiter, strict=True)
+        header = next(reader, [])
+        if len(set(header)) != len(header) or any(not name.strip() for name in header):
+            raise ValueError("Cabeçalhos vazios ou duplicados")
+        if set(sources.values()) - set(header):
+            raise ValueError("CSV vazio ou faltam colunas do contrato")
+        indices = [header.index(column) for column in sources.values()]
+        for row in reader:
+            if not row:
+                continue
+            if len(row) != len(header):
+                raise ValueError(f"Quantidade incorreta de campos na linha {reader.line_num}")
+            selected.append([row[i] for i in indices])
+    if not selected:
+        raise ValueError("CSV vazio")
+    sales = pd.DataFrame(selected, columns=list(columns.values()))
     if sales.apply(lambda col: col.str.strip().eq("").any()).any() or not sales.order_id.is_unique:
         raise ValueError("Campos vazios ou pedidos duplicados")
     if not sales.customer_state.isin(STATES).all():

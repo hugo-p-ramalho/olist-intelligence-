@@ -6,10 +6,10 @@ from urllib.request import Request, urlopen
 
 def prever_pedido(base, pedido, chave=None):
     headers = {"Content-Type": "application/json"}
-    if chave:
-        headers["X-API-Key"] = chave
     request = Request(base.rstrip("/") + "/v1/previsoes",
                       data=json.dumps(pedido).encode(), headers=headers)
+    if chave:
+        request.add_unredirected_header("X-API-Key", chave)
     with urlopen(request, timeout=10) as response:
         return json.load(response)
 

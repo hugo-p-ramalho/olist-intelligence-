@@ -62,8 +62,8 @@ class Pedido(BaseModel):
 class Resultado(BaseModel):
     versao: str
     uso: Literal["experimental"]
-    atraso_original: float = Field(ge=0, le=1)
-    nota_baixa_calibrada: float = Field(ge=0, le=1)
+    atraso_original: float = Field(ge=0, le=1, description="Risco entre pedidos com entrega observada em até 30 dias")
+    nota_baixa_calibrada: float = Field(ge=0, le=1, description="Risco de nota 1–2 entre pedidos com primeira resposta observada em até 30 dias")
 
 
 @app.exception_handler(RequestValidationError)
