@@ -16,8 +16,6 @@ jobs:
     env:
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
-      OLIST_API_KEY: ci-synthetic
-      OLIST_REQUIRE_KEY: "1"
       OLIST_TAG: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v6
@@ -33,8 +31,13 @@ jobs:
       - run: python -m unittest discover -v
       - run: node --check painel/app.js
       - run: docker compose config -q
-      - run: docker compose up --build --wait --wait-timeout 60
-      - run: python smoke.py
+      - name: Validar API autenticada no Docker
+        env:
+          OLIST_API_KEY: ci-synthetic
+          OLIST_REQUIRE_KEY: "1"
+        run: |
+          docker compose up --build --wait --wait-timeout 60
+          python smoke.py
       - if: failure()
         run: docker compose logs --tail 40
       - if: always()
