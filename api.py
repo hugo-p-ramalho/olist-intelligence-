@@ -9,17 +9,17 @@ from threading import Lock
 from typing import Literal
 
 import numpy as np
-from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi import Depends, FastAPI, HTTPException, Response, Security
 from fastapi.security import APIKeyHeader
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, model_validator
 
-from modelos import carregar, prever
+from modelos import UFS, carregar, prever
 
 VERSAO, MODELOS = carregar(Path(path)) if (path := os.getenv("OLIST_MODEL_PATH")) else carregar()
 LOCK = Lock()
-UF = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
+UF = sorted(UFS)
 app = FastAPI(title="Olist Intelligence", version="1.0.0",
               description="Experimento local. Não automatize decisões com estas estimativas.")
 
@@ -89,8 +89,9 @@ def authorize(key=Security(KEY_HEADER)):
 
 
 @app.post("/v1/previsoes", response_model=Resultado, dependencies=[Depends(authorize)])
-def prever_pedido(pedido: Pedido):
+def prever_pedido(pedido: Pedido, response: Response):
     """Atraso entre entregas e nota 1–2 entre respostas observadas em 30 dias."""
+    response.headers["Cache-Control"] = "no-store"
     with LOCK:
         risks = {k: float(prever(m, pedido.vetor(m[0].feature_name()))[0])
                  for k, m in MODELOS.items()}
@@ -98,7 +99,8 @@ def prever_pedido(pedido: Pedido):
                      nota_baixa_calibrada=risks["nota_baixa"])
 
 @app.get("/painel/dados.json", include_in_schema=False)
-def dados_painel():
+def dados_painel(response: Response):
+    response.headers["Cache-Control"] = "no-store"
     default = Path(__file__).with_name("painel") / "dados.json"
     source = Path(os.getenv("OLIST_PANEL_DATA", str(default)))
     data = json.loads(source.read_text(encoding="utf-8"))

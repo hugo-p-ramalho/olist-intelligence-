@@ -64,3 +64,14 @@ python -m unittest discover -v
 ## Dados e atribuição
 
 [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), disponibilizado pela Olist sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). As transformações incluem integração, agregação e treinamento. Os agregados derivados são compartilhados sob a mesma licença. O ZIP original fica fora do repositório. O projeto não representa a Olist. O código não possui licença própria definida.
+
+## Avaliação posterior da versão publicada
+
+Execute `python avaliar_versao.py olist.zip` para avaliar o pacote de inferência já publicado, sem retreino, nas aprovações de 16 a 31 de agosto de 2018. Essa janela é posterior à usada para escolher o simulador.
+
+| Alvo | Rótulos observados / elegíveis | Brier publicado | Brier da árvore original |
+|---|---:|---:|---:|
+| Nota baixa | 2.239 / 2.256 | 0,07078 | 0,07826 |
+| Atraso | 2.238 / 2.256 | 0,03159 | 0,03159 |
+
+A redução de Brier para notas baixas foi de 9,56% em relação à árvore sem calibração. Para atrasos, o pacote preserva a árvore original. O resultado usa o mesmo acervo histórico e a condição de desfecho observado em 30 dias. Não representa validação em outra empresa nem um efeito operacional. [Ver relatório](resultados-validacao-posterior.json).

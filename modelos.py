@@ -1,11 +1,16 @@
 """Pacote local de inferência. Carregue apenas artefatos confiáveis."""
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
 from scipy.special import expit
+
+FEATURES_REQUIRED = frozenset(("price", "freight_value", "prazo", "hora", "dia"))
+UFS = frozenset("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split())
+FEATURES_ALLOWED = FEATURES_REQUIRED | {f"customer_state_{uf}" for uf in UFS}
 
 ARQUIVO = Path(__file__).with_name("modelos-v1.json")
 
@@ -13,13 +18,23 @@ ARQUIVO = Path(__file__).with_name("modelos-v1.json")
 def carregar(path=ARQUIVO):
     raw = path.read_bytes()
     bundle = json.loads(raw)
-    if bundle["schema"] != 1:
+    if not isinstance(bundle, dict) or type(bundle.get("schema")) is not int or bundle["schema"] != 1:
         raise ValueError("Versão de esquema incompatível")
     models = {}
     for key in ("atraso", "nota_baixa"):
-        item = bundle[key]
+        item = bundle.get(key)
+        if not isinstance(item, dict) or not isinstance(item.get("tree"), str) or not item["tree"].strip():
+            raise ValueError(f"Árvore ausente ou inválida em {key}")
+        slope, offset = item.get("slope"), item.get("offset")
+        if any(type(value) not in (int, float) or not math.isfinite(value)
+               for value in (slope, offset)):
+            raise ValueError(f"Calibração inválida em {key}")
         tree = lgb.Booster(model_str=item["tree"])
-        models[key] = (tree, item["slope"], item["offset"])
+        columns = tree.feature_name()
+        if (not FEATURES_REQUIRED <= set(columns) <= FEATURES_ALLOWED
+                or len(columns) != len(set(columns))):
+            raise ValueError(f"Atributos incompatíveis com a API em {key}")
+        models[key] = (tree, slope, offset)
     return "v1-" + hashlib.sha256(raw).hexdigest()[:12], models
 
 

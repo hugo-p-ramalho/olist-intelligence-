@@ -1,0 +1,25 @@
+{
+  "versao": "v1-9704e52ec63d",
+  "inicio_inclusivo": "2018-08-16",
+  "fim_exclusivo": "2018-09-01",
+  "alvos": {
+    "atraso": {
+      "elegiveis": 2256,
+      "rotulados": 2238,
+      "positivos": 55,
+      "cobertura_rotulos": 0.9920212765957447,
+      "brier_publicado": 0.03158713532607364,
+      "brier_original": 0.03158713532607364,
+      "ap_publicado": 0.08504846309110639
+    },
+    "nota_baixa": {
+      "elegiveis": 2256,
+      "rotulados": 2239,
+      "positivos": 166,
+      "cobertura_rotulos": 0.9924645390070922,
+      "brier_publicado": 0.0707772623085545,
+      "brier_original": 0.07826010876472653,
+      "ap_publicado": 0.08460273964028348
+    }
+  }
+}

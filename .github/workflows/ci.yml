@@ -44,7 +44,7 @@ jobs:
         run: docker compose down
       - name: Empacotar versão verificada
         run: git archive --format=zip -o olist.zip HEAD
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: olist-${{ github.sha }}
           path: olist.zip

@@ -48,3 +48,5 @@ services:
 ```
 
 Inicie com `docker compose -f compose.yaml -f compose.local.yaml up --build`. O cliente Python deve receber a URL final da API. A chave fica restrita à requisição original.
+
+A API valida os atributos obrigatórios, os nomes das colunas e os parâmetros finitos de calibração antes de carregar um pacote de modelos. Falhas de contrato são reportadas na inicialização. Previsões e dados do painel incluem Cache-Control: no-store. Para dados internos, mantenha o controle de acesso do painel no proxy.
