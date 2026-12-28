@@ -8,3 +8,5 @@ local/
 .env
 
 !exemplos/entregas.csv
+
+!exemplos/validacao-externa.csv

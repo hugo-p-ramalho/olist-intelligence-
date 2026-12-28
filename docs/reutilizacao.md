@@ -50,3 +50,13 @@ services:
 Inicie com `docker compose -f compose.yaml -f compose.local.yaml up --build`. O cliente Python deve receber a URL final da API. A chave fica restrita à requisição original.
 
 A API valida os atributos obrigatórios, os nomes das colunas e os parâmetros finitos de calibração antes de carregar um pacote de modelos. Falhas de contrato são reportadas na inicialização. Previsões e dados do painel incluem Cache-Control: no-store. Para dados internos, mantenha o controle de acesso do painel no proxy.
+
+### Validar com histórico externo
+
+Use um CSV anonimizado com o [contrato de exemplo](../exemplos/validacao-externa.csv). Inclua todos os pedidos elegíveis do período e um ID estável sem informação pessoal. Preencha atraso com 1 se o pedido foi entregue depois do dia prometido e com 0 se foi entregue no prazo. Preencha nota_baixa com 1 para primeira nota 1 ou 2 e com 0 para notas 3 a 5. Deixe vazio quando o respectivo desfecho não foi observado nos primeiros 30 dias. Não transforme rótulo ausente em 0. Escolha uma janela posterior ao treino e mantenha o arquivo local.
+
+```sh
+python validar_externo.py exemplos/validacao-externa.csv --observados-ate 2025-03-01
+```
+
+A data informada é o último dia completamente observado na fonte extraída. O comando exige uma janela de acompanhamento encerrada e devolve uma versão de modelo, cobertura de rótulos, contagens, Brier e precisão média por alvo. A precisão média fica nula quando não houver as duas classes. O exemplo é sintético e verifica o fluxo. Para avaliar o desempenho externo, substitua-o por um histórico real autorizado e preserve a escolha de período e modelo antes de observar os resultados.

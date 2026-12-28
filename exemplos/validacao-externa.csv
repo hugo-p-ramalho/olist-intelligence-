@@ -1,0 +1,4 @@
+id,mercadorias_centavos,frete_centavos,uf,aprovacao,promessa,atraso,nota_baixa
+teste-a,12990,1590,SP,2025-01-05T14:30:00,2025-01-15,0,1
+teste-b,10000,1200,RJ,2025-01-10T10:00:00,2025-01-22,1,0
+teste-c,8500,900,MG,2025-01-12T16:00:00,2025-01-24,0,
