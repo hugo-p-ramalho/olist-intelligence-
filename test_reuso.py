@@ -87,6 +87,10 @@ class TestReuso(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json()["fonte"], "Dados próprios")
                 self.assertNotIn("identificador privado", response.text)
+                data["series"].append(dict(data["series"][0]))
+                path.write_text(json.dumps(data))
+                self.assertEqual(client.get(endpoint).status_code, 503)
+                data["series"].pop()
                 for field, invalid in (("uf", "UF inválida"), ("mes", "2025-13"),
                                        ("base", 5), ("valor", float("inf"))):
                     original = data["series"][0][field]

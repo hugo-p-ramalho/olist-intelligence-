@@ -93,6 +93,12 @@ class DadosPainel(BaseModel):
     series: list[SerieMensal]
     segmentos: list[SegmentoCliente]
 
+    @model_validator(mode="after")
+    def validar_chaves_mensais(self):
+        if len({(row.mes, row.uf) for row in self.series}) != len(self.series):
+            raise ValueError("Mês e UF repetidos na série")
+        return self
+
 
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
