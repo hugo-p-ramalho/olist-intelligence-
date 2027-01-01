@@ -40,6 +40,19 @@ class TestReuso(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicados"):
                 import_csv(path)
 
+    def test_identifier_padding_is_normalized(self):
+        sample = Path(__file__).parent / "exemplos/entregas.csv"
+        expected = import_csv(sample)
+        header, first, second = sample.read_text().splitlines()
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "input.csv"
+            padded = first.replace("001,c01,", " 001 , c01 ,", 1)
+            path.write_text(f"{header}\n{padded}\n{second}\n")
+            self.assertEqual(import_csv(path), expected)
+            path.write_text(f"{header}\n{first}\n{padded}\n")
+            with self.assertRaisesRegex(ValueError, "duplicados"):
+                import_csv(path)
+
     def test_api_key_is_not_copied_to_redirect(self):
         with patch("exemplos.cliente_api.urlopen") as opener:
             opener.return_value.__enter__.return_value.read.return_value = b"{}"

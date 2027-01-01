@@ -43,6 +43,8 @@ def import_csv(path, mapping=None, delimiter=","):
     if not selected:
         raise ValueError("CSV vazio")
     sales = pd.DataFrame(selected, columns=list(columns.values()))
+    for name in ("order_id", "customer_unique_id"):
+        sales[name] = sales[name].str.strip()
     if sales.apply(lambda col: col.str.strip().eq("").any()).any() or not sales.order_id.is_unique:
         raise ValueError("Campos vazios ou pedidos duplicados")
     if not sales.customer_state.isin(STATES).all():

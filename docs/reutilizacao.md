@@ -2,7 +2,7 @@
 
 ## Painel com dados próprios
 
-Prepare um CSV UTF-8 com uma linha por pedido entregue. Use identificadores de cliente estáveis, UF brasileira, datas locais AAAA-MM-DD e valores em centavos. O arquivo [de exemplo](../exemplos/entregas.csv) é sintético. Se a origem tiver itens individuais, agregue os valores antes da exportação.
+Prepare um CSV UTF-8 com uma linha por pedido entregue. Use identificadores de cliente estáveis, UF brasileira, datas locais AAAA-MM-DD e valores em centavos. O importador remove espaços externos dos IDs de pedido e cliente antes de verificar duplicatas e recorrência. O arquivo [de exemplo](../exemplos/entregas.csv) é sintético. Se a origem tiver itens individuais, agregue os valores antes da exportação.
 
 ```sh
 mkdir -p local
