@@ -18,6 +18,8 @@ Abra /painel/. O comando recusa sobrescrever arquivos. Para atualizar, gere outr
 
 Os agregados não incluem identificadores individuais. Mantenha o painel local ou proteja toda a aplicação com controle de acesso no proxy. A chave da API protege apenas a previsão. O rodapé de atribuição descreve o projeto de demonstração. Ao apresentar dados próprios, identifique a fonte usada.
 
+A rota de dados expõe apenas os agregados previstos pelo contrato. Se o arquivo estiver ausente, ilegível ou incompatível, a rota responde 503 sem revelar o caminho no servidor.
+
 ## API em outro projeto
 
 Use [o cliente Python](../exemplos/cliente_api.py) ou envie JSON a POST /v1/previsoes. Configure OLIST_API_KEY no servidor e nos clientes via gerenciador de segredos ou ambiente. Com OLIST_REQUIRE_KEY=1 o servidor recusa iniciar sem chave. Envie X-API-Key e use HTTPS para chamadas pela rede. A API continua experimental. Configure controles de acesso para todo o serviço antes de usar dados internos, inclusive nos arquivos do painel.

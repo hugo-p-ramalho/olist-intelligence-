@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -70,3 +71,29 @@ class TestReuso(unittest.TestCase):
                 self.assertEqual(client.post("/v1/previsoes", json=EX, headers=headers).status_code, 401)
             self.assertEqual(client.post("/v1/previsoes", json=EX,
                                          headers={"X-API-Key": "test-key"}).status_code, 200)
+
+    def test_panel_validates_custom_data_and_exposes_only_aggregates(self):
+        sample = Path(__file__).parent / "exemplos/entregas.csv"
+        data = import_csv(sample)
+        data["serie_interna"] = ["identificador privado"]
+        data["series"][0]["campo_interno"] = "identificador privado"
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "agregados.json"
+            with patch.dict("os.environ", {"OLIST_PANEL_DATA": str(path)}), TestClient(api.app) as client:
+                endpoint = "/painel/dados.json"
+                self.assertEqual(client.get(endpoint).status_code, 503)
+                path.write_text(json.dumps(data))
+                response = client.get(endpoint)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["fonte"], "Dados próprios")
+                self.assertNotIn("identificador privado", response.text)
+                for field, invalid in (("uf", "UF inválida"), ("mes", "2025-13"),
+                                       ("base", 5), ("valor", float("inf"))):
+                    original = data["series"][0][field]
+                    data["series"][0][field] = invalid
+                    path.write_text(json.dumps(data))
+                    response = client.get(endpoint)
+                    self.assertEqual(response.status_code, 503)
+                    self.assertEqual(response.headers["cache-control"], "no-store")
+                    self.assertNotIn(str(path), response.text)
+                    data["series"][0][field] = original

@@ -1,5 +1,4 @@
 """API local para avaliação experimental de pedidos."""
-import json
 import os
 from hmac import compare_digest
 from pathlib import Path
@@ -13,13 +12,14 @@ from fastapi import Depends, FastAPI, HTTPException, Response, Security
 from fastapi.security import APIKeyHeader
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, model_validator
+from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, ValidationError, model_validator
 
 from modelos import UFS, carregar, prever
 
 VERSAO, MODELOS = carregar(Path(path)) if (path := os.getenv("OLIST_MODEL_PATH")) else carregar()
 LOCK = Lock()
 UF = sorted(UFS)
+UF_PATTERN = "^(" + "|".join(UF) + ")$"
 app = FastAPI(title="Olist Intelligence", version="1.0.0",
               description="Experimento local. Não automatize decisões com estas estimativas.")
 
@@ -30,7 +30,7 @@ class Pedido(BaseModel):
         "aprovacao": "2018-08-01T14:30:00", "promessa": "2018-08-13"}})
     mercadorias_centavos: int = Field(strict=True, ge=0, le=2**53-1)
     frete_centavos: int = Field(strict=True, ge=0, le=2**53-1)
-    uf: str = Field(pattern="^(" + "|".join(UF) + ")$")
+    uf: str = Field(pattern=UF_PATTERN)
     aprovacao: NaiveDatetime = Field(description="Horário local sem fuso")
     promessa: date
 
@@ -64,6 +64,34 @@ class Resultado(BaseModel):
     uso: Literal["experimental"]
     atraso_original: float = Field(ge=0, le=1, description="Risco entre pedidos com entrega observada em até 30 dias")
     nota_baixa_calibrada: float = Field(ge=0, le=1, description="Risco de nota 1–2 entre pedidos com primeira resposta observada em até 30 dias")
+
+
+class SerieMensal(BaseModel):
+    mes: str = Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")
+    uf: str = Field(pattern=UF_PATTERN)
+    pedidos: int = Field(ge=0)
+    valor: float = Field(ge=0, allow_inf_nan=False)
+    frete: float = Field(ge=0, allow_inf_nan=False)
+    base: int = Field(ge=0)
+    atrasos: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validar_contagens(self):
+        if not self.atrasos <= self.base <= self.pedidos:
+            raise ValueError("Contagens mensais inconsistentes")
+        return self
+
+
+class SegmentoCliente(BaseModel):
+    clientes: int = Field(ge=0)
+    mediana: float = Field(ge=0, allow_inf_nan=False)
+    dias: float = Field(ge=0, allow_inf_nan=False)
+    recorrente: bool | None = None
+
+
+class DadosPainel(BaseModel):
+    series: list[SerieMensal]
+    segmentos: list[SegmentoCliente]
 
 
 @app.exception_handler(RequestValidationError)
@@ -103,7 +131,11 @@ def dados_painel(response: Response):
     response.headers["Cache-Control"] = "no-store"
     default = Path(__file__).with_name("painel") / "dados.json"
     source = Path(os.getenv("OLIST_PANEL_DATA", str(default)))
-    data = json.loads(source.read_text(encoding="utf-8"))
+    try:
+        data = DadosPainel.model_validate_json(source.read_bytes()).model_dump(exclude_none=True)
+    except (OSError, ValidationError):
+        raise HTTPException(status_code=503, detail="Dados do painel indisponíveis",
+                            headers={"Cache-Control": "no-store"}) from None
     data["fonte"] = "Dados próprios" if source != default else "Brazilian E-Commerce Public Dataset by Olist · CC BY-NC-SA 4.0"
     return data
 
